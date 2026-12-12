@@ -7,8 +7,9 @@
 :root{--ink:#14213D;--pen:#FFC400;--teal:#00A6A6;--pink:#FF8FA3;--paper:#F7FAFF;--line:#DCE6F5}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
 body{position:fixed;inset:0;font:16px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif;color:var(--ink);overflow:hidden;
-background:var(--paper) linear-gradient(var(--line) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/28px 28px}
+background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/28px 28px,var(--paper)}
 .scr{height:var(--vh,100dvh);overflow:auto;padding:18px;display:flex;flex-direction:column}
+.scr[hidden]{display:none}
 .scr>.card,.scr>.wide{margin:auto}
 .card{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:24px;width:100%;max-width:460px;box-shadow:6px 6px 0 var(--ink)}
 .wide{width:100%;max-width:920px}
@@ -169,7 +170,7 @@ redraw();
 function fit(){const w=$("#cvw"),k=Math.min(w.clientWidth/800,w.clientHeight/600)*.97;if(k>0){cv.style.width=800*k+"px";cv.style.height=600*k+"px"}}
 let maxH=0;function vvr(){const v=window.visualViewport,h=v?v.height:innerHeight;maxH=Math.max(maxH,h);
  document.documentElement.style.setProperty("--vh",h+"px");document.body.classList.toggle("kb",h<maxH*.75&&innerWidth<900);scrollTo(0,0);fit()}
-if(visualViewport){visualViewport.addEventListener("resize",vvr);visualViewport.addEventListener("scroll",()=>scrollTo(0,0))}
+if(window.visualViewport){visualViewport.addEventListener("resize",vvr);visualViewport.addEventListener("scroll",()=>scrollTo(0,0))}
 addEventListener("resize",vvr);addEventListener("orientationchange",()=>{maxH=0;setTimeout(vvr,300)});vvr();
 
 /* artist input */
@@ -225,7 +226,7 @@ case"end":C.can=false;show("end");const med=["🥇","🥈","🥉"];
 case"again":show(C.host?"hostlobby":"plobby");break}}
 
 /* ---------- student ---------- */
-function join(code,name){const btn=$("#bJoin");btn.disabled=true;$("#jerr").textContent="";
+function join(code,name){if(typeof Peer=="undefined")return $("#jerr").textContent="The game could not load. Check your internet connection and refresh the page.";const btn=$("#bJoin");btn.disabled=true;$("#jerr").textContent="";
  const fail=t=>{$("#jerr").textContent=t;btn.disabled=false};
  peer=new Peer();peer.on("error",e=>fail("Connection problem ("+e.type+"). Check the code and try again."));
  peer.on("open",()=>{const c=C.conn=peer.connect(PREF+code,{reliable:true});
@@ -235,7 +236,8 @@ $("#gf").addEventListener("submit",e=>{e.preventDefault();const i=$("#gi"),v=i.v
 $("#gs").addEventListener("pointerdown",e=>e.preventDefault());
 
 /* ---------- teacher / host ---------- */
-function startHost(){const code=Array.from({length:4},()=>"ABCDEFGHJKMNPQRSTUVWXYZ"[Math.random()*23|0]).join("");
+function startHost(){if(typeof Peer=="undefined"||typeof qrcode=="undefined")return alert("The game libraries could not load. Check your internet connection and open this page from your GitHub link (not from a preview), then try again.");
+ const code=Array.from({length:4},()=>"ABCDEFGHJKMNPQRSTUVWXYZ"[Math.random()*23|0]).join("");
  peer=new Peer(PREF+code);
  peer.on("error",e=>{if(e.type=="unavailable-id")startHost();else alert("Connection problem: "+e.type+". Check your internet connection.")});
  peer.on("open",()=>{C.host=true;document.body.classList.add("host");G.code=code;
