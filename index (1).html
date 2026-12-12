@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Nicole's B1 Class – Free Time Activities Pictionary</title>
+<meta name="theme-color" content="#14213D">
+<style>
+:root{--ink:#14213D;--pen:#FFC400;--teal:#00A6A6;--pink:#FF8FA3;--paper:#F7FAFF;--line:#DCE6F5}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{position:fixed;inset:0;font:16px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif;color:var(--ink);overflow:hidden;
+background:var(--paper) linear-gradient(var(--line) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/28px 28px}
+.scr{height:var(--vh,100dvh);overflow:auto;padding:18px;display:flex;flex-direction:column}
+.scr>.card,.scr>.wide{margin:auto}
+.card{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:24px;width:100%;max-width:460px;box-shadow:6px 6px 0 var(--ink)}
+.wide{width:100%;max-width:920px}
+h1{font-size:2rem;line-height:1.1;margin:0;font-weight:900;letter-spacing:-.02em}
+h2{margin:0 0 10px;font-size:1.15rem}
+.sub{margin:6px 0 0;font-weight:700;color:var(--teal);font-size:1.05rem}
+.squig{display:block;width:150px;height:12px;margin:8px 0 16px}
+.mark{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:16px;background:var(--pen);border:3px solid var(--ink);font-size:30px;transform:rotate(-6deg);margin-bottom:12px}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{display:block;width:100%;min-height:52px;padding:10px 16px;border:3px solid var(--ink);border-radius:14px;background:var(--pen);font-weight:800;font-size:1.05rem;cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.alt{background:#fff}.btn.go{background:var(--teal);color:#fff}.btn.sm{min-height:40px;width:auto;padding:6px 14px;font-size:.95rem}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
+.btn:disabled{opacity:.5}
+input,select,textarea{width:100%;min-height:52px;border:3px solid var(--ink);border-radius:14px;padding:10px 14px;background:#fff;font-size:1.1rem}
+label{display:block;font-weight:700;margin:14px 0 6px}
+.or{display:flex;align-items:center;gap:10px;margin:18px 0;font-weight:700;color:#5b6b8a}.or:before,.or:after{content:"";flex:1;height:2px;background:var(--line)}
+.err{color:#c0182b;font-weight:700;min-height:1.4em;margin:8px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+.panel{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:20px}
+.qr{display:block;width:210px;height:210px;margin:6px auto;border:3px solid var(--ink);border-radius:12px}
+.code{font-size:2.6rem;font-weight:900;letter-spacing:.2em;text-align:center}
+.lnk{font-size:.85rem;word-break:break-all;background:var(--paper);border-radius:10px;padding:8px 10px;margin:8px 0}
+.pl{display:flex;flex-wrap:wrap;gap:8px;min-height:44px}
+.chip{background:var(--pen);border:2px solid var(--ink);border-radius:999px;padding:4px 14px;font-weight:700}
+.step{display:flex;align-items:center;gap:10px}.step b{min-width:36px;text-align:center;font-size:1.4rem}
+.step .btn{width:48px;padding:0}
+.note{font-size:.9rem;color:#4a5a7a;margin:10px 0 0}
+/* game */
+#game{padding:0;background:#fff}
+#gh{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--ink);color:#fff;font-weight:800}
+#gh .rd{flex:1}#tm{font-size:1.4rem;min-width:56px;text-align:center;background:var(--pen);color:var(--ink);border-radius:999px;padding:0 12px}
+#tm.low{background:#ff5a5f;color:#fff}
+#hint{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;padding:8px 10px;background:#fff;border-bottom:3px solid var(--ink);min-height:50px;align-items:center;text-align:center}
+.w{display:inline-flex;gap:3px}
+.w i{font-style:normal;display:inline-block;width:1.05em;height:1.35em;border-bottom:4px solid var(--teal);text-align:center;font-weight:900;font-size:1.5rem;line-height:1.2}
+#mid{flex:1;min-height:0;display:flex}
+#cvw{flex:1;min-width:0;min-height:0;position:relative;display:grid;place-items:center;background:var(--paper)}
+#cv{background:#fff;border:3px solid var(--ink);border-radius:6px;touch-action:none;box-shadow:3px 3px 0 var(--ink)}
+#chat{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:3px;pointer-events:none}
+#chat div{align-self:flex-start;background:#14213Dd9;color:#fff;border-radius:10px;padding:3px 10px;font-size:.92rem;max-width:90%}
+#chat .ok{background:#00875ae6}#chat .near{background:#c77700e6}
+#ov{position:absolute;inset:0;background:#14213Df2;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;overflow:auto}
+#ov[hidden]{display:none}#ov .big{font-size:2rem;font-weight:900;color:var(--pen)}
+#ov ol{text-align:left;margin:4px 0;padding-left:26px;font-weight:700}
+#ov .btn{max-width:320px}
+#side{width:250px;border-left:3px solid var(--ink);padding:12px;overflow:auto;background:#fff;display:none}
+#side ol{padding-left:22px;margin:6px 0}
+body.host #side{display:block}
+#ft{background:var(--paper);border-top:3px solid var(--ink)}
+#gf,#tb{display:none;gap:8px;padding:8px}
+body.guesser #gf{display:flex}body.drawer #tb{display:flex;overflow-x:auto;align-items:center}
+#gf input{flex:1;min-height:48px}#gf .btn{width:auto;min-height:48px}
+#tb button{flex:none;min-width:44px;height:44px;border:3px solid var(--ink);border-radius:50%;background:#fff;font-size:1.1rem;cursor:pointer}
+#tb button.on{outline:4px solid var(--teal)}#tb .t{border-radius:12px;padding:0 10px}
+.ho,.po{display:none}body.host .ho{display:block}body:not(.host) .po{display:block}
+body.host #ft{display:none}
+body.kb #gh{padding:3px 12px}body.kb #hint{padding:2px;min-height:0}body.kb .w i{font-size:1.15rem}
+/* podium */
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:10px;height:300px;margin:10px 0}
+.pc{flex:1;max-width:130px;text-align:center}.pn{font-weight:800;word-break:break-word}.ps{font-weight:700;color:var(--teal)}
+.bar{border:3px solid var(--ink);border-radius:12px 12px 0 0;display:grid;place-items:start center;padding-top:8px;font-size:2.2rem;animation:rise 1.1s cubic-bezier(.2,.9,.3,1) both}
+.b0{background:#FFC400;height:200px}.b1{background:#cfd8e6;height:150px;animation-delay:.3s}.b2{background:#e2a36b;height:110px;animation-delay:.6s}
+@keyframes rise{from{height:0}}
+@media(prefers-reduced-motion:reduce){.bar{animation:none}}
+@media(max-width:700px){#side{display:none!important}}
+</style></head><body>
+
+<section class="scr" id="home"><div class="card">
+<div class="mark">✏️</div><h1>Nicole’s B1 Class</h1>
+<div class="sub">Free Time Activities Pictionary</div>
+<svg class="squig" viewBox="0 0 150 12"><path d="M2 7 Q14 0 26 7 T50 7 T74 7 T98 7 T122 7 T148 7" fill="none" stroke="#FFC400" stroke-width="4" stroke-linecap="round"/></svg>
+<button class="btn" id="bHost">👩‍🏫 Teacher: host a game</button>
+<div class="or">or</div>
+<label for="jc" style="margin-top:0">Student: enter the game code</label>
+<input id="jc" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.3em;text-align:center">
+<button class="btn alt" id="bCode" style="margin-top:12px">Continue</button>
+</div></section>
+
+<section class="scr" id="join" hidden><div class="card">
+<div class="mark">🎨</div><h1>Join the game</h1>
+<p class="note" style="font-size:1rem">Guess the free-time activity. The faster you guess, the more points you get!</p>
+<label for="nick">Your nickname</label>
+<input id="nick" maxlength="14" autocomplete="off" placeholder="e.g. Maria">
+<p class="err" id="jerr"></p>
+<button class="btn go" id="bJoin">Join game</button>
+</div></section>
+
+<section class="scr" id="hostlobby" hidden><div class="wide">
+<h1>Nicole’s B1 Class</h1><div class="sub" style="margin-bottom:16px">Free Time Activities Pictionary</div>
+<div class="grid">
+<div class="panel"><h2>1. Students join</h2>
+<img class="qr" id="qr" alt="QR code to join the game">
+<div class="code" id="gcode"></div>
+<div class="lnk" id="lnk"></div>
+<button class="btn alt sm" id="bCopy">Copy link</button>
+<p class="note">Keep this tab open during the game. Students scan the code or open the link.</p></div>
+<div class="panel"><h2>2. Players (<span class="cnt">0</span>)</h2>
+<div class="pl"><span class="note">Waiting for students…</span></div>
+<h2 style="margin-top:18px">3. Settings</h2>
+<div class="step"><span>Rounds</span><button class="btn alt" id="rm" aria-label="Fewer rounds">−</button><b id="rn">2</b><button class="btn alt" id="rp" aria-label="More rounds">+</button></div>
+<label for="tsel">Drawing time</label>
+<select id="tsel"><option value="60">60 seconds</option><option value="80" selected>80 seconds</option><option value="100">100 seconds</option><option value="120">120 seconds</option></select>
+<label for="cust">Your own prompts (optional, one per line)</label>
+<textarea id="cust" rows="3" placeholder="e.g. playing the guitar"></textarea>
+<button class="btn go" id="bStart" style="margin-top:16px">Start game</button>
+</div></div></div></section>
+
+<section class="scr" id="plobby" hidden><div class="card" style="text-align:center">
+<div class="mark">👋</div><h1>You’re in!</h1>
+<p>Waiting for the teacher to start the game…</p>
+<div class="pl" style="justify-content:center"></div>
+</div></section>
+
+<section class="scr" id="game" hidden>
+<div id="gh"><span class="rd" id="rd"></span><span id="tm">0</span></div>
+<div id="hint"></div>
+<div id="mid"><div id="cvw"><canvas id="cv" width="800" height="600"></canvas><div id="chat"></div><div id="ov" hidden></div></div>
+<aside id="side"><b>Answer:</b> <span id="ans">–</span>
+<h2 style="margin-top:14px">Scores</h2><ol id="rank"></ol>
+<button class="btn alt sm" id="bSkip" style="margin:8px 0;width:100%">Skip this turn</button>
+<button class="btn alt sm" id="bEnd" style="width:100%">End game</button></aside></div>
+<div id="ft">
+<form id="gf" autocomplete="off"><input id="gi" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type your guess…" aria-label="Your guess"><button class="btn go" id="gs" type="submit">Send</button></form>
+<div id="tb"></div></div>
+</section>
+
+<section class="scr" id="end" hidden><div class="card" style="max-width:560px">
+<h1 style="text-align:center">🏆 Final results</h1>
+<div class="pod" id="pod"></div><ol id="rest"></ol>
+<button class="btn go ho" id="bAgain">Play again</button>
+<p class="note po" style="text-align:center">Thanks for playing!</p>
+</div></section>
+<div id="dc" hidden style="position:fixed;left:10px;right:10px;top:10px;background:#c0182b;color:#fff;padding:10px;border-radius:12px;font-weight:700;z-index:9">Connection lost. Ask your teacher for the link and join again.</div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const show=id=>$$(".scr").forEach(e=>e.hidden=e.id!=id);
+const PREF="nb1pic-";
+const WORDS=("painting,playing the piano,running,clubbing,playing football,working out,sailing,sewing,playing chess,skiing,shopping,playing video games,cycling,swimming,doing yoga,doing exercise,playing the guitar,playing golf,playing basketball,fishing,scuba diving,jogging,hiking,cooking,baking,gardening,reading,watching tv,going to the cinema,dancing,singing,taking photos,travelling,camping,playing tennis,playing cards,knitting,drawing,surfing,snowboarding,ice skating,horse riding,playing the drums,playing the violin,going to a concert,going to the gym,meeting friends,going for a walk,walking the dog,playing board games,doing puzzles,writing,learning languages,volunteering,sunbathing,going to the beach,going to a restaurant,karaoke,bowling,climbing,boxing,playing volleyball").split(",");
+const norm=s=>{s=String(s).toLowerCase().replace(/[^a-z ]/g,"").trim().replace(/\s+/g," ");for(let i=0;i<3;i++)s=s.replace(/^(playing|doing|going to|going|the|a|to)\s+/,"");return s};
+const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));p=c}return p[b.length]};
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const hintOf=w=>w.split(" ").map(x=>x[0].toUpperCase()+"_".repeat(x.length-1)).join(" ");
+const tx=(c,m)=>{if(c&&c.open)c.send(m)};
+let peer,C={col:"#222222",size:10,can:false},G={p:{},ph:"lobby"};
+
+/* ---------- drawing board ---------- */
+const cv=$("#cv"),cx=cv.getContext("2d");let strokes=[];
+function paint(s,from){const p=s.p;cx.strokeStyle=cx.fillStyle=s.c;cx.lineWidth=s.w;cx.lineCap=cx.lineJoin="round";cx.beginPath();
+ if(p.length==1){cx.arc(p[0][0]*800,p[0][1]*600,s.w/2,0,7);cx.fill();return}
+ let i=Math.max(from-1,0);cx.moveTo(p[i][0]*800,p[i][1]*600);for(i++;i<p.length;i++)cx.lineTo(p[i][0]*800,p[i][1]*600);cx.stroke()}
+function redraw(){cx.fillStyle="#fff";cx.fillRect(0,0,800,600);strokes.forEach(s=>paint(s,0))}
+function applySeg(m){if(m.n)strokes.push({c:m.c,w:m.w,p:[]});const s=strokes[strokes.length-1];if(!s)return;const f=s.p.length;s.p.push(...m.p);paint(s,f)}
+redraw();
+function fit(){const w=$("#cvw"),k=Math.min(w.clientWidth/800,w.clientHeight/600)*.97;if(k>0){cv.style.width=800*k+"px";cv.style.height=600*k+"px"}}
+let maxH=0;function vvr(){const v=window.visualViewport,h=v?v.height:innerHeight;maxH=Math.max(maxH,h);
+ document.documentElement.style.setProperty("--vh",h+"px");document.body.classList.toggle("kb",h<maxH*.75&&innerWidth<900);scrollTo(0,0);fit()}
+if(visualViewport){visualViewport.addEventListener("resize",vvr);visualViewport.addEventListener("scroll",()=>scrollTo(0,0))}
+addEventListener("resize",vvr);addEventListener("orientationchange",()=>{maxH=0;setTimeout(vvr,300)});vvr();
+
+/* artist input */
+let nq=null,tm=null;
+const pt=e=>{const r=cv.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
+const flush=()=>{if(nq){tx(C.conn,{t:"seg",...nq});nq=null}};
+cv.addEventListener("pointerdown",e=>{if(!C.can)return;e.preventDefault();cv.setPointerCapture(e.pointerId);const p=pt(e);
+ const m={n:1,c:C.col,w:C.size,p:[p]};applySeg(m);nq={...m,p:[p]};C.down=true;tm=setInterval(flush,50)});
+cv.addEventListener("pointermove",e=>{if(!C.down)return;const p=pt(e);applySeg({n:0,p:[p]});if(!nq)nq={n:0,c:C.col,w:C.size,p:[]};nq.p.push(p)});
+const up=()=>{if(C.down){C.down=false;flush();clearInterval(tm)}};
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+function buildTools(){const tb=$("#tb");tb.innerHTML="";
+ ["#222222","#e63946","#f77f00","#fcbf49","#2a9d8f","#1d6fd1","#8e44ad","#8d5524"].forEach(c=>{const b=document.createElement("button");b.style.background=c;b.setAttribute("aria-label","Colour "+c);b.onclick=()=>{C.col=c;mark(b)};tb.append(b);if(c==C.col)b.classList.add("on")});
+ [[5,"•"],[10,"●"],[22,"⬤"]].forEach(([s,l])=>{const b=document.createElement("button");b.textContent=l;b.setAttribute("aria-label","Brush size");b.onclick=()=>{C.size=s};tb.append(b)});
+ const add=(l,f,a)=>{const b=document.createElement("button");b.className="t";b.textContent=l;b.setAttribute("aria-label",a);b.onclick=f;tb.append(b)};
+ add("🧽",()=>{C.col="#ffffff";mark($("#tb .t"))},"Eraser");
+ add("↩️",()=>{strokes.pop();redraw();tx(C.conn,{t:"undo"})},"Undo");
+ add("🗑️",()=>{strokes=[];redraw();tx(C.conn,{t:"clr"})},"Clear all")}
+function mark(b){$$("#tb button").forEach(x=>x.classList.remove("on"));b.classList.add("on")}
+
+/* ---------- client messages (players and teacher screen) ---------- */
+function setup(m,dr){show("game");document.body.classList.toggle("drawer",dr);document.body.classList.toggle("guesser",!dr&&!C.host);
+ $("#rd").textContent="Round "+m.r+" of "+m.R;C.can=false;fit()}
+function chat(x,k){const c=$("#chat"),d=document.createElement("div");d.textContent=x;if(k)d.className=k;c.append(d);while(c.children.length>4)c.firstChild.remove()}
+function hintHTML(h){return h.split(" ").map(w=>'<span class="w">'+[...w].map((c,i)=>"<i>"+(i?"":c)+"</i>").join("")+"</span>").join("")}
+function onMsg(m){switch(m.t){
+case"hi":C.name=m.n;show("plobby");break;
+case"pl":$$(".pl").forEach(e=>e.innerHTML=m.l.map(n=>'<span class="chip"></span>').join(""));$$(".pl").forEach(e=>[...e.children].forEach((s,i)=>s.textContent=m.l[i]));$$(".cnt").forEach(e=>e.textContent=m.l.length);break;
+case"wait":setup(m,false);$("#chat").innerHTML="";$("#ov").hidden=true;strokes=[];redraw();$("#hint").textContent="✏️ "+m.d+" is choosing what to draw…";$("#tm").textContent="–";break;
+case"choose":setup(m,false);strokes=[];redraw();$("#chat").innerHTML="";$("#hint").textContent="Your turn to draw!";$("#tm").textContent="–";
+ const ov=$("#ov");ov.hidden=false;ov.innerHTML="<h2>Choose what to draw</h2>";
+ m.o.forEach((w,i)=>{const b=document.createElement("button");b.className="btn";b.textContent=w;b.onclick=()=>{ov.hidden=true;tx(C.conn,{t:"pick",i})};ov.append(b)});break;
+case"go":setup(m,!!m.w);$("#ov").hidden=true;$("#tm").textContent=m.T;$("#tm").classList.remove("low");C.ok=false;
+ const gi=$("#gi");gi.disabled=false;gi.placeholder="Type your guess…";
+ if(m.w){C.can=true;buildTools();$("#hint").innerHTML="Draw: <b style='font-size:1.4rem;margin-left:8px'></b>";$("#hint b").textContent=m.w}
+ else $("#hint").innerHTML=hintHTML(m.h);fit();break;
+case"tick":$("#tm").textContent=m.l;$("#tm").classList.toggle("low",m.l<=10);break;
+case"seg":applySeg(m);break;
+case"undo":strokes.pop();redraw();break;
+case"clr":strokes=[];redraw();break;
+case"board":strokes=m.s;redraw();break;
+case"chat":chat(m.x,m.k);break;
+case"ok":C.ok=true;$("#gi").disabled=true;$("#gi").placeholder="✔ Correct! +"+m.p;chat("✔ Correct! +"+m.p+" points","ok");break;
+case"rev":C.can=false;const ov2=$("#ov");ov2.hidden=false;
+ ov2.innerHTML="<div>The answer was</div><div class='big'></div><div id='rv'></div><ol></ol>";
+ ov2.querySelector(".big").textContent=m.w;
+ $("#rv").textContent=m.d+" drew it. "+m.n+" of "+m.g+" guessed it (+"+m.ap+" for the artist).";
+ m.sc.slice(0,5).forEach(x=>{const li=document.createElement("li");li.textContent=x.n+" – "+x.s;ov2.querySelector("ol").append(li)});break;
+case"end":C.can=false;show("end");const med=["🥇","🥈","🥉"];
+ $("#pod").innerHTML=[1,0,2].filter(i=>m.sc[i]).map(i=>'<div class="pc"><div class="pn"></div><div class="ps">'+m.sc[i].s+'</div><div class="bar b'+i+'">'+med[i]+'</div></div>').join("");
+ [...$$(".pc")].forEach(e=>{const i=+e.querySelector(".bar").className.match(/b(\d)/)[1];e.querySelector(".pn").textContent=m.sc[i].n});
+ $("#rest").innerHTML="";m.sc.slice(3).forEach(x=>{const li=document.createElement("li");li.textContent=x.n+" – "+x.s;$("#rest").append(li)});$("#rest").start=4;break;
+case"again":show(C.host?"hostlobby":"plobby");break}}
+
+/* ---------- student ---------- */
+function join(code,name){const btn=$("#bJoin");btn.disabled=true;$("#jerr").textContent="";
+ const fail=t=>{$("#jerr").textContent=t;btn.disabled=false};
+ peer=new Peer();peer.on("error",e=>fail("Connection problem ("+e.type+"). Check the code and try again."));
+ peer.on("open",()=>{const c=C.conn=peer.connect(PREF+code,{reliable:true});
+  const to=setTimeout(()=>fail("Could not find this game. Check the code with your teacher."),12000);
+  c.on("open",()=>{clearTimeout(to);c.send({t:"join",n:name})});c.on("data",onMsg);c.on("close",()=>$("#dc").hidden=false)})}
+$("#gf").addEventListener("submit",e=>{e.preventDefault();const i=$("#gi"),v=i.value.trim();if(v&&!C.ok){tx(C.conn,{t:"g",x:v});i.value=""}i.focus()});
+$("#gs").addEventListener("pointerdown",e=>e.preventDefault());
+
+/* ---------- teacher / host ---------- */
+function startHost(){const code=Array.from({length:4},()=>"ABCDEFGHJKMNPQRSTUVWXYZ"[Math.random()*23|0]).join("");
+ peer=new Peer(PREF+code);
+ peer.on("error",e=>{if(e.type=="unavailable-id")startHost();else alert("Connection problem: "+e.type+". Check your internet connection.")});
+ peer.on("open",()=>{C.host=true;document.body.classList.add("host");G.code=code;
+  const url=location.href.split("#")[0].split("?")[0]+"#"+code;
+  $("#gcode").textContent=code;$("#lnk").textContent=url;
+  const q=qrcode(0,"M");q.addData(url);q.make();$("#qr").src=q.createDataURL(6,2);show("hostlobby")});
+ peer.on("connection",c=>{c.on("data",d=>hData(c,d));c.on("close",()=>drop(c))});
+ if(navigator.wakeLock)navigator.wakeLock.request("screen").catch(()=>{})}
+const rank=()=>Object.values(G.p).map(p=>({n:p.n,s:p.s})).sort((a,b)=>b.s-a.s);
+function side(){const o=$("#rank");o.innerHTML="";rank().forEach(x=>{const li=document.createElement("li");li.textContent=x.n+" – "+x.s;o.append(li)})}
+const bcAll=(m,ex)=>{Object.values(G.p).forEach(p=>{if(p.c.peer!=ex)tx(p.c,m)});onMsg(m)};
+const plist=()=>bcAll({t:"pl",l:Object.values(G.p).map(p=>p.n)});
+function hData(c,d){const p=G.p[c.peer];switch(d.t){
+case"join":{let b=String(d.n||"Player").trim().slice(0,14)||"Player",n=b,k=2;while(Object.values(G.p).some(q=>q.n==n))n=b+k++;
+ G.p[c.peer]={n,s:0,c};tx(c,{t:"hi",n});sync(c);plist();break}
+case"pick":if(G.ph=="choose"&&c.peer==G.d)pick(d.i|0);break;
+case"g":guess(c,d.x);break;
+case"seg":case"undo":case"clr":if(G.ph=="draw"&&c.peer==G.d)bcAll(d,c.peer);break}}
+function drop(c){const was=G.p[c.peer];delete G.p[c.peer];plist();if(!was)return;
+ if(c.peer==G.d){if(G.ph=="draw")endTurn();else if(G.ph=="choose")nextTurn()}else if(G.ph=="draw"&&Object.keys(G.got).length>=Object.keys(G.p).length-1&&Object.keys(G.p).length>1)endTurn()}
+function sync(c){if(G.ph=="draw"){tx(c,G.go);tx(c,{t:"board",s:strokes});tx(c,{t:"tick",l:G.left})}
+ else if(G.ph=="end")tx(c,{t:"end",sc:rank()});else if(G.ph!="lobby")tx(c,{t:"wait",d:"someone",r:G.r,R:G.rounds})}
+function startGame(){const ids=Object.keys(G.p);if(ids.length<2)return alert("You need at least 2 students to start.");
+ G.rounds=+$("#rn").textContent;G.time=+$("#tsel").value;
+ G.pool=WORDS.concat($("#cust").value.split("\n").map(s=>s.trim().toLowerCase()).filter(Boolean));
+ ids.forEach(i=>G.p[i].s=0);G.turns=[];for(let r=1;r<=G.rounds;r++)G.turns.push(...shuffle(ids).map(id=>({r,id})));
+ G.ti=-1;nextTurn()}
+function nextTurn(){clearInterval(G.iv);clearTimeout(G.ct);
+ do G.ti++;while(G.ti<G.turns.length&&!G.p[G.turns[G.ti].id]);
+ if(G.ti>=G.turns.length)return endGame();
+ const t=G.turns[G.ti];G.d=t.id;G.r=t.r;G.got={};G.ph="choose";G.opts=shuffle(G.pool).slice(0,3);
+ const dn=G.p[t.id].n;$("#ans").textContent="–";
+ bcAll({t:"wait",d:dn,r:t.r,R:G.rounds},t.id);
+ tx(G.p[t.id].c,{t:"choose",o:G.opts,r:t.r,R:G.rounds});
+ side();G.ct=setTimeout(()=>pick(0),15000)}
+function pick(i){clearTimeout(G.ct);G.ph="draw";G.word=G.opts[i]||G.opts[0];G.left=G.time;
+ const m={t:"go",d:G.p[G.d].n,r:G.r,R:G.rounds,h:hintOf(G.word),T:G.time};G.go=m;
+ bcAll(m,G.d);tx(G.p[G.d].c,{...m,w:G.word});$("#ans").textContent=G.word;
+ G.iv=setInterval(()=>{G.left--;bcAll({t:"tick",l:G.left});if(G.left<=0)endTurn()},1000)}
+function guess(c,x){const p=G.p[c.peer];if(!p||G.ph!="draw"||c.peer==G.d||G.got[c.peer]||!x)return;x=String(x).slice(0,40);
+ const a=norm(x),b=norm(G.word);
+ if(a==b){const pts=50+Math.round(450*G.left/G.time);p.s+=pts;G.got[c.peer]=pts;
+  bcAll({t:"chat",k:"ok",x:"✔ "+p.n+" guessed it! (+"+pts+")"});tx(c,{t:"ok",p:pts});side();
+  if(Object.keys(G.got).length>=Object.keys(G.p).length-1)endTurn()}
+ else{bcAll({t:"chat",x:p.n+": "+x});if(a&&lev(a,b)<=1)tx(c,{t:"chat",k:"near",x:"🔥 So close!"})}}
+function endTurn(){if(G.ph!="draw")return;clearInterval(G.iv);G.ph="reveal";
+ const n=Object.keys(G.got).length,g=Math.max(1,Object.keys(G.p).length-1),d=G.p[G.d];let ap=0;
+ if(d){ap=Math.round(500*n/g);d.s+=ap}side();
+ bcAll({t:"rev",w:G.word,ap,d:d?d.n:"The artist",n,g,sc:rank()});G.ct=setTimeout(nextTurn,6500)}
+function endGame(){clearInterval(G.iv);clearTimeout(G.ct);G.ph="end";bcAll({t:"end",sc:rank()})}
+
+/* ---------- buttons ---------- */
+$("#bHost").onclick=startHost;
+$("#bCode").onclick=()=>{const c=$("#jc").value.trim().toUpperCase();if(c.length==4){location.hash=c;openJoin()}else $("#jc").focus()};
+$("#jc").addEventListener("keydown",e=>{if(e.key=="Enter")$("#bCode").click()});
+$("#bJoin").onclick=()=>{const n=$("#nick").value.trim();if(!n)return $("#jerr").textContent="Please type a nickname.";join(location.hash.slice(1).toUpperCase(),n)};
+$("#nick").addEventListener("keydown",e=>{if(e.key=="Enter")$("#bJoin").click()});
+$("#rm").onclick=()=>$("#rn").textContent=Math.max(1,+$("#rn").textContent-1);
+$("#rp").onclick=()=>$("#rn").textContent=Math.min(10,+$("#rn").textContent+1);
+$("#bStart").onclick=startGame;
+$("#bCopy").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($("#lnk").textContent);$("#bCopy").textContent="Copied ✔"};
+$("#bSkip").onclick=()=>{if(G.ph=="draw")endTurn();else if(G.ph=="choose"||G.ph=="reveal")nextTurn()};
+$("#bEnd").onclick=()=>{if(confirm("End the game now and show the podium?"))endGame()};
+$("#bAgain").onclick=()=>{G.ph="lobby";Object.values(G.p).forEach(p=>p.s=0);bcAll({t:"again"})};
+function openJoin(){show("join");$("#nick").focus()}
+if(/^#[A-Za-z]{4}$/.test(location.hash))openJoin();else show("home");
+</script></body></html>
